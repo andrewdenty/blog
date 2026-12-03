@@ -22,16 +22,35 @@ url: "https://www.andrewdenty.com" # the base hostname & protocol for your site,
 twitter_username: andrewdenty
 github_username:  andrewdenty
 
+# The portfolio this blog is part of. The header and footer, the tokens and
+# the shared styles and scripts (site.css, site.js, the lightbox) are loaded
+# from it, so the two stay in step. Locally, _config.dev.yml points this at
+# the portfolio's own preview server instead.
+portfolio_url: "https://www.andrewdenty.com"
+
+# Design directions. Each has more than one version in the stylesheet while
+# they're being compared; these pick the ones the site ships with.
+#   index: list | preview | chips | crumbs | thumbs | rows
+#                                     the list of posts
+#   post:  centred | aligned          a post's layout
+#   text:  "14" | "15" | "16"         a post's reading size
+#   code:  plate | plain              code blocks
+#   nav:   portfolio | writing        the header's pages
+# In the list's preview, chips and thumbs versions, a post's picture shows
+# beside it only if the post's front matter says `featured: true`. The
+# crumbs version shows every post's picture, in a column under its year.
+design:
+  index: crumbs
+  post: aligned
+  text: "14"
+  code: plate
+  nav: writing
+
 # Disqus Comments
 disqus:
 # Leave shortname blank to disable comments site-wide.
 # Disable comments for any post by adding `comments: false` to that post's YAML Front Matter.
 shortname: andrewdenty
-
-plugins:
-  - jekyll-paginate
-paginate: 5
-paginate_path: "/blog/page:num/"
 
 # Build settings
 markdown: kramdown

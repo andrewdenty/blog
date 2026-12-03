@@ -1,0 +1,1294 @@
+/* ==========================================================================
+   Thoughts on design — the blog's own styles, loaded after the portfolio's
+   site.css. That file brings the tokens, the header and footer, links,
+   lists, the grid and the entrance. This one adds what only a blog needs:
+   the list of posts, and long reading (headings, quotes, code, pictures).
+
+   The same restraint applies. Everything is one of the three greys on the
+   page colour, in the platform's own font. A post steps up to the article
+   sizes, and code is the one other typeface: the platform's monospace, a
+   touch smaller, with no colours of its own.
+
+   Several things have more than one version here while they're being
+   compared. <html> carries a data- attribute for each (set from `design` in
+   _config.yml), and each version's rules sit under its attribute:
+     data-index  list | preview | chips | crumbs | thumbs | rows
+                                           the list of posts
+     data-post   centred | aligned         a post's layout
+     data-text   14 | 15 | 16              a post's reading size
+     data-code   plate | plain             code blocks
+     data-nav    portfolio | writing       the header's pages
+   Once a version is chosen, the others' rules can go.
+   ========================================================================== */
+
+:root {
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+  /* Where something that stays in view sits: 48px below the header, as an
+     exhibit's label does on the portfolio. */
+  --sticky-top: 100px;
+}
+
+/* --------------------------------------------------------------------------
+   Header. The blog isn't one of the portfolio's two pages, so by default
+   the header is exactly the portfolio's, with neither page current. In the
+   nav's second version "Writing" joins them and marks the blog as current.
+   -------------------------------------------------------------------------- */
+
+.site-nav-writing {
+  display: none;
+}
+
+[data-nav="writing"] .site-nav-writing {
+  display: inline;
+}
+
+/* ==========================================================================
+   The list of posts
+   ========================================================================== */
+
+.posts {
+  flex: 1 0 auto;
+  padding: 120px var(--margin);
+}
+
+.posts-grid {
+  align-items: start;
+  row-gap: 64px;
+}
+
+/* The wall text, like the summary on a company page: the blog's name as a
+   grey label, a few sentences, and a link. */
+.posts-intro {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / span 4;
+  grid-row: 1;
+  gap: 12px;
+}
+
+.posts-text {
+  max-width: 33em; /* the About bio's measure */
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-label-size);
+  font-weight: 500;
+  line-height: var(--text-label-line-height);
+}
+
+/* A second paragraph starts a line below the first. */
+.posts-text + .posts-text {
+  margin-top: 8px;
+}
+
+/* A link in running text is underlined, so it can be found. */
+.posts-text a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-text-muted);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.125s ease-out, text-decoration-color 0.125s ease-out;
+}
+
+@media (hover: hover) {
+  .posts-text a:hover {
+    color: var(--color-text-secondary);
+    text-decoration-color: currentColor;
+  }
+}
+
+.posts-text a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* The posts, a year at a time: each year a grey label with its posts 12px
+   below, like the lists on About. */
+.posts-index {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  --enter-delay: 0.06s;
+}
+
+.posts-year {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* A post's title, then its date in a lighter grey, the way years follow a
+   title on the portfolio. Titles here are sentences, so they wrap rather
+   than being cut short, and the date follows the last word. */
+.post-list {
+  align-items: stretch;
+}
+
+.post-list .item-row {
+  display: block;
+}
+
+.post-list .item {
+  display: inline;
+}
+
+.post-list .item-title {
+  overflow: visible;
+  white-space: normal;
+}
+
+.post-list .item-meta {
+  white-space: nowrap;
+}
+
+/* The 6px that sits between a title and its meta elsewhere, as a space, so
+   it disappears if the date starts a line of its own. */
+.post-list .item-meta::before {
+  content: " ";
+  word-spacing: 2px;
+}
+
+/* Parts only some versions use. */
+.post-date-year,
+.post-description,
+.post-media {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   The list's layout, shared by every version but "rows": the wall text on
+   the left, staying in view; the posts down the right half, from column 7,
+   where About's lists and Work's pictures start. That leaves columns 5–6
+   empty between them, which is where a post's picture goes.
+
+   Version 1, "list", is this and nothing more.
+   -------------------------------------------------------------------------- */
+
+.posts-intro {
+  position: sticky;
+  top: var(--sticky-top);
+}
+
+.posts-index {
+  grid-column: 7 / -1;
+  grid-row: 1;
+  /* A container, so a picture can be measured in the grid's own columns:
+     the list spans six of them, and a picture takes two and the gutter
+     between (columns 5–6). */
+  container-type: inline-size;
+  --picture-width: calc((100cqw - 5 * var(--gutter)) / 3 + var(--gutter));
+}
+
+/* --------------------------------------------------------------------------
+   Pictures beside the list. Four versions, and one idea: a post's picture
+   sits to the left of its own row, so it's plain which post it belongs to.
+   Three of them hang it in the empty columns, and show only the posts
+   marked `featured: true`. They differ in how much of it you see before you
+   point:
+     "preview"   nothing; the picture appears as you point at the post
+     "chips"     a tiny one marks the post, and grows as you point
+     "thumbs"    a small one is always there
+   The fourth, "crumbs", gives every post its picture and stands them in the
+   list itself, in a column under the year, so the pictures are the
+   timeline. There, pointing at a post only makes its picture a little
+   larger.
+   This is the one place the blog is allowed to play: each picture sits a
+   degree or two off straight, and moves with a little spring.
+   -------------------------------------------------------------------------- */
+
+.post-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The lean, varied from row to row so no two neighbours match. */
+.post-row {
+  --tilt: -2deg;
+  --spring: cubic-bezier(0.34, 1.45, 0.64, 1); /* overshoots a touch, then settles */
+}
+
+.post-row:nth-child(2n) {
+  --tilt: 1.5deg;
+}
+
+.post-row:nth-child(3n) {
+  --tilt: 2.5deg;
+}
+
+.post-row:nth-child(4n) {
+  --tilt: -1deg;
+}
+
+/* Version 2, "preview": the picture is two columns wide, level with the
+   middle of its row. Pointing at the post (or tabbing to it) brings it in at
+   once, with no wait: a quick fade as it springs up to size. Where you can't
+   point, and below 1024px, it's the plain list. */
+@media (hover: hover) and (min-width: 1024px) {
+  [data-index="preview"] .post-row.is-featured {
+    position: relative;
+  }
+
+  [data-index="preview"] .is-featured .post-media {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + var(--gutter));
+    z-index: 1;
+    display: block;
+    width: var(--picture-width);
+    aspect-ratio: 3 / 2;
+    background: var(--color-background-hover);
+    opacity: 0;
+    pointer-events: none;
+    translate: 0 -50%;
+    rotate: calc(var(--tilt) * 2);
+    scale: 0.9;
+    transition: opacity 0.18s ease-in-out, rotate 0.18s ease-in-out, scale 0.18s ease-in-out;
+  }
+
+  [data-index="preview"] .is-featured:hover .post-media,
+  [data-index="preview"] .is-featured:has(.item:focus-visible) .post-media {
+    opacity: 1;
+    rotate: var(--tilt);
+    scale: 1;
+    transition: opacity 0.12s ease-out, rotate 0.45s var(--spring), scale 0.45s var(--spring);
+  }
+}
+
+/* Version 3, "chips": a tiny picture marks the post, like a bullet. It's
+   laid out at its full size and shrunk to a chip, 30 × 20, no taller than a
+   line, so the list keeps its usual spacing. Its right edge is 12px from
+   the title and its middle is on the title's first line. Pointing at the
+   post lets it spring out to full size from that edge. (Shrinking a large
+   picture, rather than enlarging a small one, keeps it sharp at both
+   sizes.) */
+[data-index="chips"] .posts-index {
+  --chip-full: 168px;  /* the picture's width at full size */
+  --chip-scale: 0.18;  /* how far it's shrunk */
+  --chip-width: 30px;  /* which makes it this wide */
+  --chip-lean: 2.5;    /* how much more than a full picture it leans */
+}
+
+@media (min-width: 1024px) {
+  [data-index="chips"] .post-row.is-featured {
+    position: relative;
+  }
+
+  [data-index="chips"] .is-featured .post-media {
+    position: absolute;
+    top: calc(var(--text-label-line-height) / 2);
+    right: calc(100% + 12px);
+    display: block;
+    width: var(--chip-full);
+    aspect-ratio: 3 / 2;
+    background: var(--color-background-hover);
+    pointer-events: none;
+    transform-origin: right center;
+    translate: 0 -50%;
+    rotate: calc(var(--tilt) * var(--chip-lean));
+    scale: var(--chip-scale);
+    transition: rotate 0.22s ease-in-out, scale 0.22s ease-in-out;
+  }
+}
+
+@media (hover: hover) and (min-width: 1024px) {
+  [data-index="chips"] .is-featured:hover .post-media,
+  [data-index="chips"] .is-featured:has(.item:focus-visible) .post-media {
+    z-index: 1;
+    rotate: calc(var(--tilt) * -1);
+    scale: 1;
+    transition: rotate 0.45s var(--spring), scale 0.45s var(--spring);
+  }
+}
+
+/* Version 4, "crumbs": the pictures are the timeline. Every post's picture
+   stands at the list's own left edge, straight under its year, 60 × 40, and
+   the titles step in 12px beyond it. So a year reads as a label with a
+   column of pictures running down from it, each with its post alongside.
+
+   A row is as tall as its picture, with the title level with its middle, so
+   the pictures keep an even beat down the page whether a title takes one
+   line or two: 16px from the year to its first picture, 24px from one to
+   the next, and the list's usual 32px before the next year, close enough
+   that the column carries on through it.
+
+   Pointing at a post straightens its picture and lets it grow by half, to
+   90 × 60, out from the edge beside its title. That's all: the room around
+   a picture is there so the one that grows stays 14px clear of the next,
+   and clear of its year, and never covers anything. (As in "chips", it's
+   laid out at the larger size and shrunk, so it's sharp at both.)
+
+   "More posts" under a post (.post-end) is the same rows, whichever version
+   the list itself is, so each rule here names both. */
+.post-end,
+[data-index="crumbs"] .posts-index {
+  --chip-full: 90px;     /* the picture's width once it has grown */
+  --chip-scale: 0.6667;  /* how far it's shrunk until then */
+  --chip-width: 60px;    /* which makes it this wide */
+  --chip-lean: 1.5;
+}
+
+.post-end,
+[data-index="crumbs"] .posts-year {
+  gap: 16px;
+}
+
+.post-end .post-list,
+[data-index="crumbs"] .post-list {
+  gap: 24px;
+}
+
+/* Every row steps in, with or without a picture, so the titles line up. */
+.post-end .post-row,
+[data-index="crumbs"] .post-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--chip-width) * 2 / 3);
+  padding-left: calc(var(--chip-width) + 12px);
+}
+
+/* The link covers its picture and half the gap either side of its row, so
+   running down the column never falls between two posts. */
+.post-end .post-row .item::after,
+[data-index="crumbs"] .post-row .item::after {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+
+.post-end .has-picture .post-media,
+[data-index="crumbs"] .has-picture .post-media {
+  position: absolute;
+  top: 50%;
+  right: calc(100% - var(--chip-width));
+  display: block;
+  width: var(--chip-full);
+  aspect-ratio: 3 / 2;
+  background: var(--color-background-hover);
+  pointer-events: none;
+  transform-origin: right center;
+  translate: 0 -50%;
+  rotate: calc(var(--tilt) * var(--chip-lean));
+  scale: var(--chip-scale);
+  transition: rotate 0.22s ease-in-out, scale 0.22s ease-in-out;
+}
+
+/* It grows 30px to the left. From 768px the page's margin has room for
+   that with 12px to spare; on anything narrower the picture stays as it is. */
+@media (hover: hover) and (min-width: 768px) {
+  .post-end .has-picture:hover .post-media,
+  [data-index="crumbs"] .has-picture:hover .post-media,
+  .post-end .has-picture:has(.item:focus-visible) .post-media,
+  [data-index="crumbs"] .has-picture:has(.item:focus-visible) .post-media {
+    rotate: 0deg;
+    scale: 1;
+    transition: rotate 0.45s var(--spring), scale 0.45s var(--spring);
+  }
+}
+
+/* Version 5, "thumbs": the picture is two columns wide and always there, so
+   its row is as tall as it is, with the title level with its middle. The
+   whole row, picture included, is the link. Pointing at it straightens the
+   picture and brings it a little closer. */
+[data-index="thumbs"] .post-row.is-featured {
+  position: relative;
+}
+
+[data-index="thumbs"] .is-featured .item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+[data-index="thumbs"] .is-featured .post-media {
+  display: block;
+  aspect-ratio: 3 / 2;
+  background: var(--color-background-hover);
+  rotate: var(--tilt);
+  transition: rotate 0.45s var(--spring), scale 0.45s var(--spring);
+}
+
+@media (min-width: 1024px) {
+  [data-index="thumbs"] .post-row.is-featured {
+    display: flex;
+    align-items: center;
+    min-height: calc(var(--picture-width) * 2 / 3);
+    margin: 8px 0; /* 16px clear of its neighbours, so a leaning corner has room */
+  }
+
+  [data-index="thumbs"] .is-featured .post-media {
+    position: absolute;
+    top: 0;
+    right: calc(100% + var(--gutter));
+    width: var(--picture-width);
+  }
+
+  /* The link reaches out over the picture. */
+  [data-index="thumbs"] .is-featured .item::after {
+    left: calc(-1 * (var(--picture-width) + var(--gutter)));
+  }
+}
+
+@media (hover: hover) {
+  [data-index="thumbs"] .is-featured:hover .post-media {
+    rotate: 0deg;
+    scale: 1.04;
+  }
+}
+
+[data-index="thumbs"] .is-featured:has(.item:focus-visible) .post-media {
+  rotate: 0deg;
+  scale: 1.04;
+}
+
+/* --------------------------------------------------------------------------
+   Version 6, "rows": Work's layout. A row per post, 120px apart: its title
+   and date as a grey heading with its description below (columns 1–4), and
+   its picture across the right half (7–12), cropped to 16:9. The whole row
+   is the link. Pointing at it greys the description and zooms the picture.
+   -------------------------------------------------------------------------- */
+
+[data-index="rows"] .posts-grid {
+  row-gap: 120px;
+}
+
+[data-index="rows"] .posts-intro {
+  position: static;
+}
+
+[data-index="rows"] .posts-index {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  gap: 120px;
+}
+
+/* The years step aside: every row carries its full date. */
+[data-index="rows"] .posts-year {
+  display: contents;
+}
+
+[data-index="rows"] .posts-year > .label {
+  display: none;
+}
+
+[data-index="rows"] .post-date-year {
+  display: inline;
+}
+
+[data-index="rows"] .post-list {
+  gap: 120px;
+}
+
+[data-index="rows"] .post-row {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: 12px;
+  align-items: start;
+  max-width: none;
+}
+
+[data-index="rows"] .post-row .item {
+  grid-column: 1 / span 4;
+  color: var(--color-text-secondary);
+}
+
+/* Stretch the link over the whole row, so pointing anywhere on it counts. */
+[data-index="rows"] .post-row .item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* stays above the picture while it zooms */
+}
+
+[data-index="rows"] .post-description {
+  display: block;
+  grid-column: 1 / span 4;
+  max-width: 33em;
+  margin: 0;
+  color: var(--color-text-primary);
+  transition: color 0.125s ease-out;
+  font-size: var(--text-label-size);
+  font-weight: 500;
+  line-height: var(--text-label-line-height);
+}
+
+[data-index="rows"] .post-media {
+  display: block;
+  grid-column: 7 / -1;
+  grid-row: 1 / span 2;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--color-background-hover);
+}
+
+[data-index="rows"] .post-media img {
+  transition: transform 0.45s ease;
+}
+
+@media (hover: hover) {
+  [data-index="rows"] .post-row:hover .post-description {
+    color: var(--color-text-secondary);
+  }
+
+  [data-index="rows"] .post-row:hover .post-media img {
+    transform: scale(1.02);
+  }
+}
+
+[data-index="rows"] .post-row:has(.item:focus-visible) .post-media img {
+  transform: scale(1.02);
+}
+
+/* ==========================================================================
+   A post
+   ========================================================================== */
+
+/* The reading sizes. 14 is the portfolio's article layout exactly; 15 and
+   16 step everything up together for longer reading. */
+.post {
+  --post-size: var(--text-body-size);
+  --post-line: var(--text-body-line-height);
+  --post-gap: 12px; /* between paragraphs */
+  --post-title-size: var(--text-header-1-size);
+  --post-title-line: var(--text-header-1-line-height);
+  --post-heading-size: var(--text-header-2-size);
+  --post-heading-line: var(--text-header-2-line-height);
+  --post-code-size: 13px;
+  --post-code-line: 20px;
+}
+
+[data-text="15"] .post {
+  --post-size: 15px;
+  --post-line: 26px;
+  --post-gap: 14px;
+  --post-title-size: 18px;
+  --post-title-line: 28px;
+  --post-heading-size: 16px;
+  --post-heading-line: 26px;
+  --post-code-size: 13.5px;
+  --post-code-line: 22px;
+}
+
+[data-text="16"] .post {
+  --post-size: 16px;
+  --post-line: 28px;
+  --post-gap: 16px;
+  --post-title-size: 20px;
+  --post-title-line: 30px;
+  --post-heading-size: 17px;
+  --post-heading-line: 28px;
+  --post-code-size: 14px;
+  --post-code-line: 22px;
+}
+
+.post-page {
+  flex: 1 0 auto;
+  padding: 120px var(--margin);
+}
+
+/* The title block: the blog's name as a way back, the title, the date. */
+.post-hero {
+  display: flex;
+  flex-direction: column;
+}
+
+.post-kicker {
+  margin-bottom: 12px;
+}
+
+/* A grey link darkens when you point at it (like Close in the lightbox):
+   the blog's name above a post's title, and "More posts" under the post,
+   both of which lead to the list of posts. */
+.post-kicker a,
+.post-end .group-title a {
+  transition: color 0.125s ease-out;
+}
+
+@media (hover: hover) {
+  .post-kicker a:hover,
+  .post-end .group-title a:hover {
+    color: var(--color-text-primary);
+  }
+}
+
+.post-kicker a:focus-visible,
+.post-end .group-title a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.post-title {
+  margin: 0 0 8px;
+  font-size: var(--post-title-size);
+  font-weight: 600;
+  line-height: var(--post-title-line);
+}
+
+/* The date in grey, and when the post was last updated lighter still. */
+.post-date {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--post-size);
+  font-weight: 400;
+  line-height: var(--post-line);
+}
+
+.post-updated {
+  color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   The words. Everything a post's Markdown can produce is set here, on the
+   article's sizes: body text, a heading per section, bold sub-headings.
+   -------------------------------------------------------------------------- */
+
+.post-body {
+  color: var(--color-text-primary);
+  font-size: var(--post-size);
+  font-weight: 400;
+  line-height: var(--post-line);
+}
+
+/* Each block is at most the article's width; the body itself can be wider,
+   which is what lets a gallery's pictures run wider than the words. */
+.post-body > * {
+  max-width: var(--article-width);
+  margin: 0 0 var(--post-gap);
+}
+
+.post-body > :first-child {
+  margin-top: 0;
+}
+
+.post-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* A section. */
+.post-body h2 {
+  margin-top: 40px;
+  margin-bottom: 10px;
+  font-size: var(--post-heading-size);
+  font-weight: 600;
+  line-height: var(--post-heading-line);
+}
+
+/* A step or sub-section: the body's size, in bold. */
+.post-body h3 {
+  margin-top: 28px;
+  margin-bottom: 8px;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+}
+
+/* Anything deeper is a grey label. */
+.post-body h4,
+.post-body h5,
+.post-body h6 {
+  margin-top: 24px;
+  margin-bottom: 8px;
+  color: var(--color-text-secondary);
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+}
+
+/* A heading straight under another sits close to it. */
+.post-body h2 + h3,
+.post-body h3 + h4 {
+  margin-top: 16px;
+}
+
+/* A jump to a heading lands clear of the sticky header. */
+.post-body [id] {
+  scroll-margin-top: 80px;
+}
+
+.post-body strong {
+  font-weight: 600;
+}
+
+.post-body a {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-text-secondary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.125s ease-out, text-decoration-color 0.125s ease-out;
+}
+
+/* Pointing at a link greys it, underline and all, as it does to every
+   other link on the site. No colour. */
+@media (hover: hover) {
+  .post-body a:hover {
+    color: var(--color-text-secondary);
+    text-decoration-color: currentColor;
+  }
+}
+
+.post-body a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Lists: indented 20px, with their bullets and numbers in grey so the
+   words lead. */
+.post-body ul,
+.post-body ol {
+  padding-left: 20px;
+}
+
+.post-body li {
+  margin-bottom: 4px;
+}
+
+.post-body li:last-child {
+  margin-bottom: 0;
+}
+
+.post-body li > ul,
+.post-body li > ol {
+  margin: 4px 0 0;
+}
+
+.post-body li > p {
+  margin: 0 0 4px;
+}
+
+.post-body ul > li::marker {
+  color: var(--color-text-muted);
+}
+
+.post-body ol > li::marker {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A quote, or a note at the top of a post: grey, and indented like a list.
+   No rule, no box, no italics. */
+.post-body blockquote {
+  margin-top: 20px;
+  margin-bottom: 20px;
+  padding-left: 20px;
+  color: var(--color-text-secondary);
+}
+
+.post-body blockquote > * {
+  margin: 0 0 var(--post-gap);
+}
+
+.post-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* Inside a quote the link's underline greys with the words. */
+.post-body blockquote a {
+  color: inherit;
+}
+
+/* A rule is a pause, not a line. */
+.post-body hr {
+  height: 0;
+  margin: 32px 0;
+  border: 0;
+}
+
+/* A table is a list with columns: no lines, its headings as grey labels. */
+.post-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-label-size);
+  font-weight: 500;
+  line-height: var(--text-label-line-height);
+}
+
+.post-body th,
+.post-body td {
+  padding: 4px 16px 4px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.post-body th {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.post-body th:last-child,
+.post-body td:last-child {
+  padding-right: 0;
+}
+
+/* Footnotes, a label's size, in grey. */
+.post-body .footnotes {
+  margin-top: 40px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-label-size);
+  font-weight: 500;
+  line-height: var(--text-label-line-height);
+}
+
+.post-body sup {
+  line-height: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Code. The one other typeface: the platform's monospace, a touch smaller
+   than the words around it. In a sentence it has no box or colour, the face
+   alone marks it. A block has no syntax colours, only its comments a shade
+   lighter.
+   -------------------------------------------------------------------------- */
+
+.post-body code,
+.post-body kbd,
+.post-body samp {
+  font-family: var(--font-mono);
+  font-size: calc(var(--post-size) - 1px);
+  font-variant-ligatures: none;
+}
+
+/* Markdown wraps a block in two divs (.highlighter-rouge > .highlight). The
+   outer one is the block: it holds the code and its Copy. */
+.post-body div.highlighter-rouge {
+  position: relative;
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.post-body pre {
+  margin: 0;
+  overflow-x: auto;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--post-code-size);
+  line-height: var(--post-code-line);
+  tab-size: 2;
+}
+
+.post-body > pre {
+  margin: 16px 0;
+}
+
+.post-body pre code {
+  font-size: inherit;
+}
+
+/* Room after the longest line, so a line that runs under Copy can always be
+   scrolled clear of it. */
+.post-body div.highlighter-rouge pre code {
+  display: inline-block;
+  padding-right: 56px;
+}
+
+/* Comments in a block, a shade lighter. Everything else is the text colour. */
+.post-body .highlight .c,
+.post-body .highlight .c1,
+.post-body .highlight .cm,
+.post-body .highlight .cs,
+.post-body .highlight .cd,
+.post-body .highlight .ch {
+  color: var(--color-text-secondary);
+}
+
+/* Version 1, "plate": a block sits on the grey a picture sits on, with
+   square corners, like a plate. */
+[data-code="plate"] .post-body pre {
+  padding: 14px 16px;
+  background: var(--color-background-hover);
+}
+
+/* Version 2, "plain": no ground at all, just indented like a list. */
+[data-code="plain"] .post-body pre {
+  padding: 0 0 0 20px;
+}
+
+/* Copy, in a block's top corner (blog.js adds it). It's quiet until you
+   point at the block, and where you can't point it's always there. Clicking
+   rewrites it as "Copied" in place, the way the portfolio's badge does:
+   "Cop" stays still and only the ending changes. */
+.code-copy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 0 0 16px;
+  border: 0;
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-label-size);
+  font-weight: 500;
+  line-height: var(--post-code-line);
+  cursor: pointer;
+  transition: color 0.125s ease-out, opacity 0.18s ease-in-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-code="plate"] .code-copy {
+  top: 14px;
+  right: 16px;
+  background: var(--color-background-hover);
+}
+
+@media (hover: hover) {
+  .code-copy {
+    opacity: 0;
+  }
+
+  .highlighter-rouge:hover .code-copy,
+  .code-copy:focus-visible,
+  .code-copy.is-copied {
+    opacity: 1;
+  }
+
+  .code-copy:hover {
+    color: var(--color-text-secondary);
+  }
+}
+
+.code-copy:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* The new ending sweeps in from the left behind a soft edge (site.css's
+   write-in). */
+.code-copy-end.is-writing {
+  display: inline-block;
+  -webkit-mask-image: linear-gradient(to right, #000 33.3%, transparent 66.7%);
+  mask-image: linear-gradient(to right, #000 33.3%, transparent 66.7%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: write-in 0.45s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Pictures. Square corners, no border or shadow, and they stay light in
+   dark mode. A picture is never shown larger than it is. Each opens in the
+   portfolio's lightbox.
+   -------------------------------------------------------------------------- */
+
+.post-body img {
+  /* The light page's colour in both themes, so a screenshot with a
+     see-through edge keeps its light ground on the dark page. */
+  background: #fdfdfd;
+}
+
+/* A picture has 40px above and below. The space is the picture's own, not
+   its paragraph's: alone in a paragraph the two margins collapse into one,
+   and when a post runs words straight on after a picture (no blank line in
+   the Markdown, so they share a paragraph) it's what keeps them apart. */
+.post-body > p > img,
+.post-body > p > a:has(> img),
+.post-body > figure,
+.post-body > iframe {
+  margin-top: 40px;
+  margin-bottom: 40px;
+}
+
+.post-body > p > a:has(> img) {
+  display: block;
+}
+
+/* A post that opens on a picture, as most do, starts flush with its title. */
+.post-body > :first-child:is(figure, iframe),
+.post-body > p:first-child > :is(img, a):first-child {
+  margin-top: 0;
+}
+
+.post-body > :last-child:is(figure, iframe) {
+  margin-bottom: 0;
+}
+
+/* Two pictures in one paragraph sit side by side. Here the space is the
+   paragraph's, as the pictures are cells in its grid. */
+.post-body > p:has(> img + img) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+  margin-top: 40px;
+  margin-bottom: 40px;
+}
+
+.post-body > p:has(> img + img) > img {
+  margin: 0;
+}
+
+/* A gallery (image-gallery.html): its pictures one under the next, 12px
+   apart like plates, and wider than the words. */
+.post-body > .post-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: var(--media-width);
+}
+
+.post-body figcaption {
+  margin-top: 10px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-label-size);
+  font-weight: 500;
+  line-height: var(--text-label-line-height);
+}
+
+/* A video keeps its shape at any width. */
+.post-body iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: var(--color-background-hover);
+}
+
+/* --------------------------------------------------------------------------
+   After the words: more posts, then the comments.
+   -------------------------------------------------------------------------- */
+
+.post-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  margin-top: 64px;
+}
+
+/* Disqus decides between its light and dark looks by adding a hidden span
+   to the thread and reading its background colour (a see-through one reads
+   as light). So give that span the page's colour. */
+#disqus_thread > span {
+  background-color: var(--color-background);
+}
+
+.post-note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-label-size);
+  font-weight: 500;
+  line-height: var(--text-label-line-height);
+}
+
+/* --------------------------------------------------------------------------
+   Layout, version 1, "centred": the portfolio's article layout. One 640px
+   column in the middle of the page; a gallery may run wider, up to 1000px.
+   -------------------------------------------------------------------------- */
+
+[data-post="centred"] .post-hero,
+[data-post="centred"] .post-foot {
+  max-width: var(--article-width);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+[data-post="centred"] .post-hero {
+  margin-bottom: 40px;
+}
+
+[data-post="centred"] .post-body {
+  max-width: var(--media-width);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+[data-post="centred"] .post-body > * {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Layout, version 2, "aligned": the portfolio's own columns. The title
+   block is the label: it sits in columns 1–4 and stays in view while the
+   post passes in columns 6–12, as an exhibit's label does beside its
+   pictures. The words keep to the article's width; pictures can use the
+   whole of 6–12. Below 1024px it's one column, as above.
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 1024px) {
+  [data-post="aligned"] .post {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: start;
+  }
+
+  [data-post="aligned"] .post-hero {
+    position: sticky;
+    top: var(--sticky-top);
+    grid-column: 1 / span 4;
+  }
+
+  [data-post="aligned"] .post-body,
+  [data-post="aligned"] .post-foot {
+    grid-column: 6 / -1;
+  }
+
+  [data-post="aligned"] .post-foot {
+    max-width: var(--article-width);
+  }
+
+  [data-post="aligned"] .post-body > .post-gallery {
+    max-width: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  [data-post="aligned"] .post-hero,
+  [data-post="aligned"] .post-foot {
+    max-width: var(--article-width);
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  [data-post="aligned"] .post-hero {
+    margin-bottom: 40px;
+  }
+
+  [data-post="aligned"] .post-body {
+    max-width: var(--media-width);
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  [data-post="aligned"] .post-body > * {
+    margin-right: auto;
+    margin-left: auto;
+  }
+}
+
+/* ==========================================================================
+   Responsive. Below 1024px the list of posts is one column from the top of
+   the page, in reading order, like About and Work.
+   ========================================================================== */
+
+@media (max-width: 1023px) {
+  .posts {
+    padding: 64px var(--margin) 96px;
+  }
+
+  .posts-intro,
+  [data-index] .posts-index {
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .posts-text {
+    max-width: 36em;
+  }
+
+  /* No empty columns to hang a picture in, so it moves to the end of its
+     row: the chip beside the title's first line, the small picture level
+     with the title's middle. ("crumbs" keeps its pictures in the list at
+     every width, so it has nothing to move.) */
+  [data-index="chips"] .post-row.is-featured,
+  [data-index="thumbs"] .post-row.is-featured {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+
+  [data-index="chips"] .post-row.is-featured {
+    align-items: start;
+  }
+
+  /* The margin centres the chip on the title's first line. */
+  [data-index="chips"] .is-featured .post-media {
+    display: block;
+    width: var(--chip-width);
+    aspect-ratio: 3 / 2;
+    margin: calc((var(--text-label-line-height) - var(--chip-width) * 2 / 3) / 2) 0;
+    background: var(--color-background-hover);
+    rotate: calc(var(--tilt) * var(--chip-lean));
+  }
+
+  [data-index="thumbs"] .post-row.is-featured {
+    align-items: center;
+    margin: 4px 0;
+  }
+
+  [data-index="thumbs"] .is-featured .post-media {
+    width: 84px;
+  }
+
+  /* Rows stack: the heading, the description, then the picture across the
+     full width, 64px apart. */
+  [data-index="rows"] .posts-grid {
+    row-gap: 64px;
+  }
+
+  [data-index="rows"] .posts-index,
+  [data-index="rows"] .post-list {
+    gap: 64px;
+  }
+
+  [data-index="rows"] .post-row {
+    grid-template-rows: none;
+  }
+
+  [data-index="rows"] .post-row .item,
+  [data-index="rows"] .post-description,
+  [data-index="rows"] .post-media {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  [data-index="rows"] .post-description {
+    max-width: 36em;
+  }
+
+  [data-index="rows"] .post-media {
+    margin-top: 4px; /* 16px between the words and the picture */
+  }
+}
+
+@media (max-width: 640px) {
+  .post-page {
+    padding: 64px var(--margin) 96px;
+  }
+
+  .post-body > p:has(> img + img) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-index="rows"] .post-row:hover .post-media img,
+  [data-index="rows"] .post-row:has(.item:focus-visible) .post-media img {
+    transform: none;
+  }
+
+  /* A picture beside the list still shows and hides, but doesn't spring. */
+  [data-index] .post-row.has-picture .post-media,
+  [data-index] .post-row.has-picture:hover .post-media,
+  [data-index] .post-row.has-picture:has(.item:focus-visible) .post-media {
+    transition: opacity 0.18s ease-in-out;
+  }
+
+  [data-index="thumbs"] .post-row.is-featured:hover .post-media,
+  [data-index="thumbs"] .post-row.is-featured:has(.item:focus-visible) .post-media {
+    rotate: var(--tilt);
+    scale: none;
+  }
+
+  .code-copy-end.is-writing {
+    -webkit-mask-image: none;
+    mask-image: none;
+    animation-name: write-in-fade; /* the new ending fades in, no sweep */
+  }
+}

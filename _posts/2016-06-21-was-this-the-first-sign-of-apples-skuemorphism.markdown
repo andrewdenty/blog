@@ -5,6 +5,7 @@ description: "Apple's skeuomorphism peaked around 2012 with leather and felt, bu
 date:   2016-06-21 15:31:49 +0200
 tags: [User Experience, Simplicity, Design, Interaction Design,]
 image: /assets/img/quicktime-4-skuemorphism.png
+featured: true
 ---
 ![Quicktime 4]({{site.baseurl}}/assets/img/quicktime-4-skuemorphism.png)
 

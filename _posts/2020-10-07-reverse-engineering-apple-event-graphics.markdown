@@ -6,6 +6,7 @@ description: "A side project recreating the glowing, overlapping circles of Appl
 date:   2020-10-07 21:06:00 +0200
 tags: [Graphic Design, Figma, Apple, Visual design]
 image: /assets/img/apple-event-reverse-engineered.jpg
+featured: true
 ---
 ![Recreating an Apple event invite in Figma]({{site.baseurl}}/assets/img/apple-event-reverse-engineered.jpg)
 

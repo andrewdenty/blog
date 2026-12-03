@@ -7,6 +7,7 @@ date:   2022-03-13 10:05:00 +0200
 last_modified_at: 2026-10-29 12:00:00 +0100
 tags: [Pi-hole, Docker, Ad-blocking, hacker project, Windows 11, Privacy]
 image: /assets/img/install-pihole-on-windows-11-using-docker.png
+featured: true
 ---
 ![Pi-hole on Windows 11]({{site.baseurl}}/assets/img/install-pihole-on-windows-11-using-docker.png)
 

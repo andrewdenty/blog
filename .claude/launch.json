@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "Blog",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": ["-c", "export PATH=\"/opt/homebrew/opt/ruby/bin:$PATH\"; exec bundle exec jekyll serve --config _config.yml,_config.dev.yml --port ${PORT:-4000} --livereload --livereload-port 35730"],
+      "port": 4000
+    }
+  ]
+}

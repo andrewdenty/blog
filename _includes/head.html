@@ -1,19 +1,35 @@
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {%- seo -%}
-    <!-- Bootstrap 5 (served from portfolio to stay in sync — upgrading portfolio upgrades blog automatically) -->
-    <link rel="stylesheet" href="https://www.andrewdenty.com/assets/css/bootstrap.min.css">
-    <!-- Shared portfolio styles (loaded after Bootstrap so overrides win the cascade) -->
-    <link rel="stylesheet" type="text/css" href="https://www.andrewdenty.com/assets/css/style.css">
-    <!-- Blog-specific styles (loaded last so they override shared styles) -->
-    <link rel="stylesheet" href="{{site.baseurl}}/assets/main.css">
-    <!-- Bootstrap 5 JS bundle (no jQuery dependency) -->
-    <script src="https://www.andrewdenty.com/assets/js/bootstrap.bundle.min.js"></script>
-    <link rel="icon" type="image/png" href="{{site.url}}/assets/img/favicon.png" />
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#fdfdfd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" href="{{ site.portfolio_url }}/assets/img/favicon.png">
     {%- feed_meta -%}
-    {%- if jekyll.environment == 'production' and site.google_analytics -%}
-    {%- include google-analytics.html -%}
-    {%- endif -%}
+    <script>
+        // Before first paint: apply a saved light/dark choice (otherwise the site follows the system).
+        // The blog shares the portfolio's domain, so it shares the choice too.
+        (function (root) {
+            root.classList.add('js');
+            try {
+                var theme = localStorage.getItem('theme');
+                if (theme === 'light' || theme === 'dark') root.setAttribute('data-theme', theme);
+            } catch (e) {}
+        })(document.documentElement);
+    </script>
+    {%- if site.design_lab %}{% include design-lab.html part="head" %}{% endif %}
+    <!-- The portfolio's styles: tokens, the header and footer, links, lists, the grid. -->
+    <link rel="stylesheet" href="{{ site.portfolio_url }}/assets/css/site.css">
+    {%- if page.layout == 'post' %}
+    <link rel="stylesheet" href="{{ site.portfolio_url }}/assets/css/lightbox.css">
+    {%- endif %}
+    <!-- The blog's own: the list of posts and long reading. -->
+    <link rel="stylesheet" href="{{ '/assets/css/blog.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}">
+    <!-- In this order: blog.js gets a post's pictures ready before the lightbox looks for them. -->
+    <script src="{{ site.portfolio_url }}/assets/js/site.js" defer></script>
+    <script src="{{ '/assets/js/blog.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M%S' }}" defer></script>
+    {%- if page.layout == 'post' %}
+    <script src="{{ site.portfolio_url }}/assets/js/lightbox.js" defer></script>
+    {%- endif %}
 </head>

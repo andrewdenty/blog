@@ -6,6 +6,7 @@ description: "Why sharing your work early and openly almost always leads to a be
 date:   2020-10-29 08:49:00 +0200
 tags: [Design Process, Transparency, The Org, Figma, Product Design]
 image: /assets/img/transparency-thumb.jpg
+featured: true
 ---
 ![How transparency helps us become better designers]({{site.baseurl}}/assets/img/design-transparency-cover.png)
 Ever since becoming a Product Designer I've been on a gradual journey of realising that being open and transparent with your work is almost always better. At first working in an open and transparent fashion felt counter-intuitive. 

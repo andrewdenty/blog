@@ -6,6 +6,7 @@ description: "Four months of running Pi-hole in Docker on a Windows 10 PC: how i
 date:   2020-04-24 14:49:00 +0200
 tags: [Pi-hole, Docker, Ad-blocking, hacker project, Windows 10,]
 image: /assets/img/review-living-with-pi-hole-on-windows-10.png
+featured: true
 ---
 ![Pi-hole shaped heart]({{site.baseurl}}/assets/img/review-living-with-pi-hole-on-windows-10.png)
 
