@@ -1,0 +1,200 @@
+{%- comment -%}
+  Design options: a local-only switcher for the directions being compared
+  (it's only included when design_lab is set, which _config.dev.yml does).
+  It changes the data- attributes on <html> that blog.css keys its versions
+  on, and remembers the choice in this browser. A link can set them too:
+  ?index=rows&post=aligned&text=16&code=plain&nav=writing.
+
+  Two parts: "head" applies the saved choices before the first paint; "panel"
+  is the control itself, at the end of <body>. Nothing here ships: once the
+  directions are chosen, set them in _config.yml and delete this file.
+{%- endcomment -%}
+{%- if include.part == "head" %}
+    <script>
+        // Local only. A preview opens at the server's root, which is outside
+        // the blog (it lives under {{ site.baseurl }}), so send it to the list of posts.
+        if (location.pathname === '/' && '{{ "/" | relative_url }}' !== '/') location.replace('{{ "/" | relative_url }}');
+
+        // Design options: apply saved choices before first paint.
+        (function (root) {
+            var KEYS = ['index', 'post', 'text', 'code', 'nav'];
+            var saved = {};
+            try { saved = JSON.parse(localStorage.getItem('blog-design') || '{}') || {}; } catch (e) {}
+            var params = new URLSearchParams(location.search);
+            var changed = false;
+            KEYS.forEach(function (key) {
+                if (params.has(key)) { saved[key] = params.get(key); changed = true; }
+                if (saved[key]) root.setAttribute('data-' + key, saved[key]);
+            });
+            if (changed) { try { localStorage.setItem('blog-design', JSON.stringify(saved)); } catch (e) {} }
+        })(document.documentElement);
+    </script>
+{%- endif -%}
+{%- if include.part == "panel" %}
+    <style>
+        /* Grey glass, like the portfolio's pointer badge, so it reads as part
+           of the tooling rather than the page. */
+        .lab {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            translate: -50% 0;
+            font-size: var(--text-label-size);
+            font-weight: 500;
+            line-height: var(--text-label-line-height);
+        }
+        .lab-panel,
+        .lab-toggle {
+            border: 0;
+            background: var(--glass-grey);
+            -webkit-backdrop-filter: var(--glass-blur);
+            backdrop-filter: var(--glass-blur);
+        }
+        .lab-panel {
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: 6px 20px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            white-space: nowrap;
+        }
+        .lab-panel[hidden] { display: none; }
+        .lab-name { color: var(--color-text-muted); }
+        .lab-choices { display: flex; flex-wrap: wrap; gap: 0 14px; }
+        .lab button {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: var(--color-text-muted);
+            font: inherit;
+            cursor: pointer;
+            transition: color 0.125s ease-out;
+        }
+        .lab .lab-toggle {
+            padding: 4px 12px;
+            border-radius: 14px;
+            background: var(--glass-grey);
+            color: var(--color-text-secondary);
+        }
+        .lab button:hover,
+        .lab button[aria-pressed="true"] { color: var(--color-text-primary); }
+        .lab button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
+        .lab-reset { grid-column: 1 / -1; justify-self: start; }
+        @media (max-width: 640px) {
+            .lab { width: max-content; max-width: calc(100vw - 24px); }
+            .lab-panel { grid-template-columns: auto; gap: 2px; white-space: normal; }
+            .lab-choices { margin-bottom: 6px; }
+        }
+        @media print { .lab { display: none; } }
+    </style>
+    <div class="lab" data-lab>
+        <div class="lab-panel" id="lab-panel" hidden></div>
+        <button class="lab-toggle" type="button" aria-expanded="false" aria-controls="lab-panel">Design options</button>
+    </div>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var lab = document.querySelector('[data-lab]');
+            var panel = lab.querySelector('.lab-panel');
+            var toggle = lab.querySelector('.lab-toggle');
+
+            // Each option, the versions it has, and the pages it applies to.
+            var OPTIONS = [
+                { key: 'index', name: 'Post list', on: '.posts', choices: [['list', 'List'], ['preview', 'Picture on hover'], ['chips', 'Tiny pictures'], ['crumbs', 'Breadcrumbs'], ['thumbs', 'Small pictures'], ['rows', 'Rows']] },
+                { key: 'post', name: 'Layout', on: '.post', choices: [['centred', 'Centred'], ['aligned', 'Aligned']] },
+                { key: 'text', name: 'Text size', on: '.post', choices: [['14', '14'], ['15', '15'], ['16', '16']] },
+                { key: 'code', name: 'Code', on: '.post', choices: [['plate', 'Plate'], ['plain', 'Plain']] },
+                { key: 'nav', name: 'Header', on: 'body', choices: [['portfolio', 'As portfolio'], ['writing', 'With Writing']] }
+            ];
+
+            // What _config.yml set, before any saved choice was applied.
+            var DEFAULTS = {
+                index: '{{ site.design.index | default: "list" }}',
+                post: '{{ site.design.post | default: "centred" }}',
+                text: '{{ site.design.text | default: "14" }}',
+                code: '{{ site.design.code | default: "plate" }}',
+                nav: '{{ site.design.nav | default: "portfolio" }}'
+            };
+
+            function saved() {
+                try { return JSON.parse(localStorage.getItem('blog-design') || '{}') || {}; } catch (e) { return {}; }
+            }
+
+            function save(choices) {
+                try { localStorage.setItem('blog-design', JSON.stringify(choices)); } catch (e) {}
+            }
+
+            // "crumbs" shows each picture's small copy; the rest, the picture itself.
+            function pictures() {
+                var size = root.getAttribute('data-index') === 'crumbs' ? 'data-small' : 'data-full';
+                document.querySelectorAll('.post-media img[data-small]').forEach(function (img) {
+                    if (img.getAttribute('src') !== img.getAttribute(size)) img.setAttribute('src', img.getAttribute(size));
+                });
+            }
+
+            function sync() {
+                pictures();
+                panel.querySelectorAll('[data-key]').forEach(function (button) {
+                    var on = root.getAttribute('data-' + button.getAttribute('data-key')) === button.getAttribute('data-value');
+                    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+            }
+
+            OPTIONS.forEach(function (option) {
+                if (!document.querySelector(option.on)) return;
+                var name = document.createElement('span');
+                name.className = 'lab-name';
+                name.textContent = option.name;
+                var choices = document.createElement('span');
+                choices.className = 'lab-choices';
+                choices.setAttribute('role', 'group');
+                choices.setAttribute('aria-label', option.name);
+                option.choices.forEach(function (choice) {
+                    var button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = choice[1];
+                    button.setAttribute('data-key', option.key);
+                    button.setAttribute('data-value', choice[0]);
+                    button.addEventListener('click', function () {
+                        root.setAttribute('data-' + option.key, choice[0]);
+                        var choices = saved();
+                        choices[option.key] = choice[0];
+                        save(choices);
+                        sync();
+                    });
+                    choices.appendChild(button);
+                });
+                panel.appendChild(name);
+                panel.appendChild(choices);
+            });
+
+            var reset = document.createElement('button');
+            reset.type = 'button';
+            reset.className = 'lab-reset';
+            reset.textContent = 'Reset to defaults';
+            reset.addEventListener('click', function () {
+                Object.keys(DEFAULTS).forEach(function (key) { root.setAttribute('data-' + key, DEFAULTS[key]); });
+                save({});
+                sync();
+            });
+            panel.appendChild(reset);
+
+            function open(state) {
+                panel.hidden = !state;
+                toggle.setAttribute('aria-expanded', state ? 'true' : 'false');
+                toggle.textContent = state ? 'Close' : 'Design options';
+                try { sessionStorage.setItem('blog-design-open', state ? '1' : ''); } catch (e) {}
+            }
+
+            toggle.addEventListener('click', function () { open(panel.hidden); });
+            sync();
+            try { if (sessionStorage.getItem('blog-design-open')) open(true); } catch (e) {}
+        })();
+    </script>
+{%- endif -%}

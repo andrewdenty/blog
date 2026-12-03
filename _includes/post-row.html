@@ -1,0 +1,12 @@
+{%- comment -%}
+  One post as a row of "More posts" under a post: its small picture (from
+  assets/img/thumbs/, as in the list's "crumbs" version), its title, and its
+  date in full, since there's no year above it here.
+{%- endcomment -%}
+{%- assign post = include.post %}
+                        <li class="item-row post-row{% if post.image %} has-picture{% endif %}">
+                            <a class="item" href="{{ post.url | relative_url }}"><span class="item-title">{{ post.title | smartify }}</span><span class="item-meta"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %B %Y" }}</time></span></a>
+                            {%- if post.image %}
+                            <div class="post-media"><img src="{{ post.image | replace: '/assets/img/', '/assets/img/thumbs/' | relative_url }}" alt="" loading="lazy" decoding="async"></div>
+                            {%- endif %}
+                        </li>

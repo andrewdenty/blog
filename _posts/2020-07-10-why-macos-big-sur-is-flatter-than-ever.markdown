@@ -6,6 +6,7 @@ description: "Despite talk of skeuomorphism and neumorphism making a comeback, m
 date:   2020-07-10 21:51:00 +0200
 tags: [Apple, macOS, Catalina, Big Sur, UI, Interaction design, Visual design]
 image: /assets/img/why-macos-big-sur-is-flatter-than-ever.png
+featured: true
 ---
 ![Catalina vs Big Sur]({{site.baseurl}}/assets/img/why-macos-big-sur-is-flatter-than-ever.png)
 

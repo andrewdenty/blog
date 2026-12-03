@@ -6,6 +6,7 @@ date:   2019-08-18 19:17:00 +0200
 tags: [User Experience, Simplicity, Design, MacOS, Interaction Design,]
 comments: true
 image: /assets/img/macos-installation-woes.png
+featured: true
 ---
 ![Abstract options]({{site.baseurl}}/assets/img/macos-installation-woes.png)
 

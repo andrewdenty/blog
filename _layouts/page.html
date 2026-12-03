@@ -1,14 +1,14 @@
 ---
 layout: default
 ---
-<article class="post">
-
-  <header class="post-header">
-    <h1 class="post-title">{{ page.title | escape }}</h1>
-  </header>
-
-  <div class="post-content">
-    {{ content }}
-  </div>
-
-</article>
+{%- comment -%} A plain page of text, in the portfolio's article layout. {%- endcomment -%}
+<main class="article-page">
+        <article class="article enter">
+            <header class="article-hero">
+                <h1>{{ page.title | smartify }}</h1>
+            </header>
+            <div class="article-copy">
+{{ content }}
+            </div>
+        </article>
+    </main>

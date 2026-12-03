@@ -1,40 +1,58 @@
 ---
-layout: post-list
+layout: default
 ---
+{%- comment -%}
+  The list of posts. One set of markup serves all the versions being
+  compared (design.index): a list of titles by year; the same list with a
+  picture beside some of its posts (shown as you point, as a tiny marker,
+  or small all the time); the list as a timeline, every post's picture in
+  a column under its year; and a row per post like the portfolio's Work
+  page. The description and picture in each row only show in the versions
+  that use them.
 
-<div class="home">
-    {%- if page.title -%}
-    <div class="airtame-section">
-        <h1 class="page-heading">{{ page.title }}</h1>
-        {%- endif -%}
+  A post's picture shows beside the list only if its front matter says
+  `featured: true`, so the list can feature the ones worth featuring. The
+  one exception is the "crumbs" version, which gives every post its picture.
 
-        {{ content }}
+  Each picture has a 270 × 180 copy in assets/img/thumbs/ (same file name),
+  which is what "crumbs" uses: a full-size picture shrunk to 60px wide
+  looks rough, the small copy doesn't, and it's a fraction of the download.
+  A new post with an `image` needs its small copy made too. (The data-
+  attributes are only there locally, so Design options can swap the two.)
+{%- endcomment -%}
+{%- assign pihole = site.posts | where_exp: "post", "post.path contains 'installing-pi-hole-on-windows-10'" | first -%}
+{%- assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
+<main class="posts">
+        <div class="grid posts-grid">
+            <section class="posts-intro enter" aria-labelledby="blog-title">
+                <h1 class="label" id="blog-title">Thoughts on design</h1>
+                <p class="posts-text">I read a lot, but I find that it’s hard to remember everything. I&nbsp;am human after all. This is a conscious attempt to hold on to some of the learnings from the design community hive&#8209;mind.</p>
+                <p class="posts-text">Oh, and occasionally I share something a little longer, such as learnings at work, or something completely random, such as <a href="{{ pihole.url | relative_url }}">how to block ads with Pi&#8209;hole on&nbsp;Windows</a>.</p>
+                <ul class="item-list">
+                    <li class="item-row"><a class="item" href="{{ '/feed.xml' | relative_url }}"><span class="item-title">RSS</span></a></li>
+                </ul>
+            </section>
 
-        {%- if site.posts.size > 0 -%}
-        <h2 class="post-list-heading">Thoughts on design</h2>
-<p>I read a lot, but I find that it's hard to remember everything. I am human after all. </br>This is a conscious attempt to hold on to some of the learnings from the design community hive-mind.</p><p> Oh and occasionally I share something a little longer such as learnings at work, or something completely random, such as <a href="{{site.baseurl}}/2020/01/25/installing-pi-hole-on-windows-10.html">how to block ads with Pi-hole on Windows</a>.
-</p>
-       <div class="row post-list">
-            {% for post in site.posts %}
-          
-                <div class="col-md-6 d-flex mb-3 mt-3">
-                <a class="card" href="{{ post.url | relative_url }}" >
-                            <div class="thumbnail card-img-top" style="background-image: url('{{ post.image | relative_url }}')"></div>
-                            <div class="card-body">
-                                            <h3>
-                                                {{ post.title | escape }}
-                                            </h3>
-                                            {%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
-                                        <span class="post-meta">{{ post.date | date: date_format }}</span>
-                                    
-                                </div>
-                            </a>
-                            </div>
-                            {% endfor %}
-                        
-         
-        {%- endif -%}
-    </div>
-    </div>
-    </div>
-    <div class="spacer"></div>
+            <div class="posts-index enter">
+                {%- for year in years %}
+                <section class="posts-year" aria-labelledby="posts-{{ year.name }}">
+                    <h2 class="label" id="posts-{{ year.name }}">{{ year.name }}</h2>
+                    <ul class="item-list post-list">
+                        {%- for post in year.items %}
+                        <li class="item-row post-row{% if post.image %} has-picture{% if post.featured %} is-featured{% endif %}{% endif %}">
+                            <a class="item" href="{{ post.url | relative_url }}"><span class="item-title">{{ post.title | smartify }}</span><span class="item-meta"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %B" }}<span class="post-date-year"> {{ post.date | date: "%Y" }}</span></time></span></a>
+                            {%- if post.description %}
+                            <p class="post-description">{{ post.description | smartify }}</p>
+                            {%- endif %}
+                            {%- if post.image %}
+                            {%- assign small = post.image | replace: '/assets/img/', '/assets/img/thumbs/' | relative_url %}
+                            <div class="post-media"><img src="{% if site.design.index == 'crumbs' %}{{ small }}{% else %}{{ post.image | relative_url }}{% endif %}"{% if site.design_lab %} data-full="{{ post.image | relative_url }}" data-small="{{ small }}"{% endif %} alt="" loading="lazy" decoding="async"></div>
+                            {%- endif %}
+                        </li>
+                        {%- endfor %}
+                    </ul>
+                </section>
+                {%- endfor %}
+            </div>
+        </div>
+    </main>

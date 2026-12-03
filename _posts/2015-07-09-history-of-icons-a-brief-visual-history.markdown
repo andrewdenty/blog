@@ -13,4 +13,4 @@ Futuramo has created a fascinating visual history of computer icons.
 One thing that stands out to me is the crispness of Microsoft’s Windows 3.0 icons. It’s actually remarkable how much Windows 10′s new icons remind me of the 3.x era icons largely because of their defined edges and restrained colour pallet.  
 Source - https://historyoficons.com 
 
-**Link** - [Futuramo - a visual brief on icon history](ttps://historyoficons.com ){:target="_blank"}
+**Link** - [Futuramo - a visual brief on icon history](https://historyoficons.com){:target="_blank"}

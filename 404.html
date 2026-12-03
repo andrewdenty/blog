@@ -1,45 +1,16 @@
 ---
 layout: default
+title: Page not found
+sitemap: false
 ---
-
-<style>
-    .not-found {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 120px 0 160px;
-        text-align: center;
-    }
-
-    .not-found-code {
-        font-size: 136px;
-        font-weight: 700;
-        line-height: 1;
-        color: #222;
-        margin-bottom: 24px;
-    }
-
-    .not-found-home {
-        color: #707070;
-        text-decoration: underline;
-        border-bottom: none;
-    }
-
-    .not-found-home:hover {
-        color: #F6714F;
-        border-bottom: none;
-    }
-
-    .not-found p {
-        margin-bottom: 4px;
-    }
-</style>
-
-<div class="container">
-    <div class="not-found">
-        <div class="not-found-code">404</div>
-        <p>This page isn't in the design system.</p>
-        <p><a class="not-found-home" href="/">Take me home</a></p>
-    </div>
-</div>
+<main class="article-page">
+        <article class="article enter">
+            <header class="article-hero">
+                <h1>Page not found</h1>
+                <p class="article-subtitle">404</p>
+            </header>
+            <div class="article-copy">
+                <p>This page isn’t in the design system. <a href="{{ site.portfolio_url }}/">Take me home</a>.</p>
+            </div>
+        </article>
+    </main>

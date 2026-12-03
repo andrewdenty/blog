@@ -6,6 +6,7 @@ description: "Introducing Gay Places, my new side project: a curated guide to ga
 date: 2026-03-19 09:00:00 +0000
 tags: [Side Projects, LGBTQ+, Travel]
 image: /assets/img/gay-places-graphic.png
+featured: true
 ---
 ![Gay Places]({{site.baseurl}}/assets/img/gay-places-graphic.png)
 

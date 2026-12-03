@@ -5,6 +5,7 @@ description: "My take on a call to stop using Arial and Helvetica on the web. He
 date:   2014-02-19 15:31:49 +0200
 tags: [Typography, Design, Web design,]
 image: /assets/img/stop-using-arial-helvetica.png
+featured: true
 ---
 ![A problematic dialog box]({{site.baseurl}}/assets/img/stop-using-arial-helvetica.png)
 

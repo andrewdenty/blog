@@ -1,43 +1,30 @@
-    <!--Footer-->
-    <div class="container" id="Footer"></div>
-    <script>
-        (function () {
-            var el = document.getElementById('Footer');
-            if (!el) return;
-            el.innerHTML = [
-                '<div>',
-                '  <div class="footer-line"></div>',
-                '  <div class="row">',
-                '    <div class="col-md-4">',
-                '      <h3>Find me here \u2013</h3>',
-                '      <p>',
-                '        <a href="http://www.parttimebackpacker.com/" target="_blank">Personal blog</a>',
-                '        <br/>',
-                '        <a href="https://uk.linkedin.com/in/andrewdenty/" target="_blank">Linkedin</a>',
-                '      </p>',
-                '    </div>',
-                '    <div class="col-md-6">',
-                '      <h3>Let\'s work together \u2013</h3>',
-                '      <p><a href="mailto:andrewdenty@gmail.com">andrewdenty@gmail.com</a></p>',
-                '    </div>',
-                '  </div>',
-                '  <div class="spacer"></div>',
-                '  <p class="small">Copyright \u00a9 2026 Andrew Denty</p>',
-                '  <div class="spacer"></div>',
-                '</div>'
-            ].join('\n');
-        })();
-    </script>
+    {%- comment -%}
+      The portfolio's footer, copied from its index.html. Its site.js fills in
+      the sky dot (also the light/dark switch), the time and the sky's name,
+      and makes Email copy.
+    {%- endcomment -%}
+    <footer class="site-footer">
+        <p class="location"><button class="location-sky" type="button" data-theme-toggle aria-label="Switch to dark mode"></button><span class="location-text"><span class="location-place">Copenhagen</span><span class="location-detail"><span class="location-time"></span><span class="location-sky-name"></span></span></span></p>
+        <ul class="contact" aria-label="Contact">
+            <li class="item-row"><a class="item" href="https://www.linkedin.com/in/andrewdenty/" target="_blank" rel="noopener"><span class="item-title">LinkedIn</span><span class="visually-hidden">(opens in a new tab)</span></a></li>
+            <li class="item-row item-row--text"><a class="item" href="mailto:andrewdenty@gmail.com" data-copy="andrewdenty@gmail.com"><span class="item-title">Email</span></a><span class="item-trailing" aria-hidden="true">Copied</span><span class="visually-hidden" role="status"></span></li>
+            <li class="item-row"><a class="item" href="https://www.instagram.com/andrewdenty/" target="_blank" rel="noopener"><span class="item-title">Instagram</span><span class="visually-hidden">(opens in a new tab)</span></a></li>
+        </ul>
+    </footer>
 
-    <!--Google Analytics-->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-47136738-1"></script>
+    {%- comment -%}
+      The portfolio's Google Analytics (GA4), so the blog's visits are counted
+      with the rest of the site. Only on the published site (GitHub Pages
+      builds as "production"), so local previews don't count as visits.
+    {%- endcomment -%}
+    {%- if jekyll.environment == 'production' %}
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-NEJHC6WCBP"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-        gtag('config', 'UA-47136738-1');
+        gtag('config', 'G-NEJHC6WCBP');
     </script>
-
-    <!-- Jekyllcodex lightbox-->
-    <script type="text/javascript" src="{{site.baseurl}}/assets/js/lightbox.js"></script>
-    <link rel="stylesheet" href="{{site.baseurl}}/assets/lightbox.css">
+    {%- endif %}

@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="{{ page.lang | default: site.lang | default: "en" }}">
+{%- comment -%}
+  The frame every page shares with the portfolio: its header above, its footer
+  below, and the page's own <main> between. The data- attributes pick which
+  version of each design direction shows (see `design` in _config.yml).
+{%- endcomment %}
+<html lang="{{ page.lang | default: site.lang | default: 'en' }}" data-index="{{ site.design.index | default: 'list' }}" data-post="{{ site.design.post | default: 'centred' }}" data-text="{{ site.design.text | default: '14' }}" data-code="{{ site.design.code | default: 'plate' }}" data-nav="{{ site.design.nav | default: 'portfolio' }}">
 
-  {%- include head.html -%}
+  {% include head.html %}
 
   <body>
+{% include header.html %}
 
-    {%- include header.html -%}
+    {{ content }}
 
-    <main class="container" aria-label="Content">
-      <div class="wrapper">
-        {{ content }}
-      </div>
-    </main>
-
-    {%- include footer.html -%}
-
+{% include footer.html %}
+    {%- if site.design_lab %}{% include design-lab.html part="panel" %}{% endif %}
   </body>
 
 </html>
